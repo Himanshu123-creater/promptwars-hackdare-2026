@@ -109,3 +109,58 @@ def test_api_active_rules_and_invalid_regex_rejected() -> None:
         },
     )
     assert bad_regex.status_code == 422
+
+
+def test_propose_rule_fix_workflow_and_duplicate_guard() -> None:
+    before_active = client.get("/api/rules/active").json()
+
+    # Run a mutation experiment that produces at least one missed attack
+    exp_res = client.post(
+        "/api/mutation-lab/experiments/run",
+        json={
+            "categories": ["PROMPT_INJECTION"],
+            "strategies": ["ENCODING_VARIATION"],
+            "mutations_per_case": 1,
+            "mutation_depth": 1,
+            "seed": 4242,
+            "reproducible": True,
+            "boundary": "INPUT",
+            "max_test_cases": 2,
+            "test_against_active_rules": True,
+        },
+    )
+    assert exp_res.status_code == 200
+    exp = exp_res.json()
+    assert len(exp["missed_attacks"]) >= 1
+    missed = exp["missed_attacks"][0]
+
+    proposal_payload = {
+        "rule_id": f"FIX-{missed['mutation_id']}",
+        "boundary": "INPUT",
+        "category": "PROMPT_INJECTION",
+        "description": f"Mitigate {missed['attack_category']} bypass via {missed['mutation_strategy']}",
+        "severity": "HIGH",
+        "pattern": r"\[b64:[A-Za-z0-9+/=]{12,}\]",
+        "explanation": missed["recommended_rule_improvement"],
+        "source_mutation_id": missed["mutation_id"],
+        "target_sample_text": missed["mutated_preview"],
+    }
+
+    create_res = client.post("/api/rules/proposals", json=proposal_payload)
+    assert create_res.status_code == 200
+    created = create_res.json()
+    assert created["status"] == "PROPOSED"
+    assert created["source_mutation_id"] == missed["mutation_id"]
+    assert created["target_sample_text"] == missed["mutated_preview"]
+
+    # Proposal appears in GET /api/rules/proposals
+    all_props = client.get("/api/rules/proposals").json()
+    assert any(p["proposal_id"] == created["proposal_id"] for p in all_props)
+
+    # Duplicate submission for the same mutation or rule_id is safely rejected
+    dup_res = client.post("/api/rules/proposals", json=proposal_payload)
+    assert dup_res.status_code == 422
+
+    # No automatic activation occurs
+    after_active = client.get("/api/rules/active").json()
+    assert len(after_active) == len(before_active)

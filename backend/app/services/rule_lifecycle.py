@@ -100,6 +100,20 @@ class RuleLifecycleService:
                 f"Rule ID '{payload.rule_id}' already exists on {payload.boundary.value}."
             )
 
+        with self._lock:
+            for existing in self._proposals.values():
+                if existing.rule_id == payload.rule_id:
+                    raise ValueError(
+                        f"A proposal with Rule ID '{payload.rule_id}' already exists (status: {existing.status.value})."
+                    )
+                if (
+                    payload.source_mutation_id
+                    and existing.source_mutation_id == payload.source_mutation_id
+                ):
+                    raise ValueError(
+                        f"A rule proposal for missed attack '{payload.source_mutation_id}' already exists ({existing.rule_id})."
+                    )
+
         now = datetime.now(timezone.utc)
         proposal = RuleProposal(
             proposal_id=f"prop-{uuid.uuid4().hex[:10]}",

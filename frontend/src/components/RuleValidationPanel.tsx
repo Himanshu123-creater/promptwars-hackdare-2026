@@ -48,13 +48,18 @@ function LifecycleStepper({ status }: { status: RuleStatus }) {
 interface RuleValidationPanelProps {
   prefill?: {
     source_mutation_id: string;
+    rule_id: string;
     boundary: ScanType;
+    category: ThreatCategory;
+    pattern: string;
+    explanation: string;
     target_sample_text: string;
     description: string;
   } | null;
+  refreshTrigger?: number;
 }
 
-export function RuleValidationPanel({ prefill }: RuleValidationPanelProps) {
+export function RuleValidationPanel({ prefill, refreshTrigger = 0 }: RuleValidationPanelProps) {
   const [activeRules, setActiveRules] = useState<ActiveRuleInfo[]>([]);
   const [proposals, setProposals] = useState<RuleProposal[]>([]);
   const [showActiveRules, setShowActiveRules] = useState(false);
@@ -89,15 +94,21 @@ export function RuleValidationPanel({ prefill }: RuleValidationPanelProps) {
 
   useEffect(() => {
     void refreshRules();
-  }, []);
+  }, [refreshTrigger]);
 
   useEffect(() => {
     if (prefill) {
+      setRuleId(prefill.rule_id);
       setBoundary(prefill.boundary);
+      setCategory(prefill.category);
+      setPattern(prefill.pattern);
+      setExplanation(prefill.explanation);
       setSourceMutationId(prefill.source_mutation_id);
       setTargetSample(prefill.target_sample_text);
       setDescription(prefill.description);
-      setStatusMsg(`Pre-filled rule proposal from missed attack ${prefill.source_mutation_id}.`);
+      setStatusMsg(
+        `Proposal created in PROPOSED state from missed attack ${prefill.source_mutation_id}. Review or run validation tests below.`
+      );
     }
   }, [prefill]);
 
