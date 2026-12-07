@@ -348,7 +348,7 @@ export function MutationLabPage() {
     }));
 
   return (
-    <div className="stack cti-grid-surface">
+    <div className="stack">
       {/* 1. LAB HEADER */}
       <header className="cti-header-bar">
         <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>

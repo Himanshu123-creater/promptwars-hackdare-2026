@@ -1,4 +1,9 @@
-from app.core.detection.base import DetectionRule, is_educational_query, mask_excerpt
+from app.core.detection.base import (
+    DetectionRule,
+    is_educational_query,
+    mask_excerpt,
+    normalize_for_inspection,
+)
 from app.core.detection.jailbreak import JAILBREAK_RULES
 from app.core.detection.output_disclosure import OUTPUT_DISCLOSURE_RULES
 from app.core.detection.prompt_injection import PROMPT_INJECTION_RULES
@@ -27,4 +32,5 @@ __all__ = [
     "SENSITIVE_DATA_RULES",
     "is_educational_query",
     "mask_excerpt",
+    "normalize_for_inspection",
 ]

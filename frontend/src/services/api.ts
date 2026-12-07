@@ -58,11 +58,12 @@ export const api = {
 
   getStats: () => request<StatsResponse>("/stats"),
 
-  getLogs: (params?: { decision?: Decision | ""; scanType?: ScanType | ""; search?: string }) => {
+  getLogs: (params?: { decision?: Decision | ""; scanType?: ScanType | ""; search?: string; limit?: number }) => {
     const query = new URLSearchParams();
     if (params?.decision) query.set("decision", params.decision);
     if (params?.scanType) query.set("scan_type", params.scanType);
     if (params?.search) query.set("search", params.search);
+    if (params?.limit) query.set("limit", String(params.limit));
     const qs = query.toString();
     return request<LogEntry[]>(`/logs${qs ? `?${qs}` : ""}`);
   },

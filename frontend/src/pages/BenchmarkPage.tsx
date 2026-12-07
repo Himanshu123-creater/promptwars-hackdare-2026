@@ -3,6 +3,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -34,23 +35,49 @@ export function BenchmarkPage({
 
   return (
     <div className="stack">
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Red-Team Benchmark</h1>
-          <p className="page-subtitle">
-            Execute the live PromptShield engine against the reproducible synthetic red-team dataset.
-          </p>
+      <header className="cti-header-bar">
+        <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <h1 className="page-title mono" style={{ letterSpacing: "0.03em" }}>
+              RED-TEAM BENCHMARK SUITE
+            </h1>
+            <p className="page-subtitle">
+              Execute the live PromptShield engine against the reproducible synthetic red-team dataset.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={running}
+            onClick={onRunBenchmark}
+          >
+            <Play size={15} aria-hidden="true" />
+            {running ? "Running Benchmark..." : "Run Red-Team Benchmark"}
+          </button>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={running}
-          onClick={onRunBenchmark}
-        >
-          <Play size={15} aria-hidden="true" />
-          {running ? "Running Benchmark..." : "Run Red-Team Benchmark"}
-        </button>
-      </div>
+        {benchmark && (
+          <div className="cti-meta-strip">
+            <span>
+              CASES: <strong style={{ color: "var(--text-primary)" }}>{benchmark.total_cases}</strong>
+            </span>
+            <span>
+              ACCURACY:{" "}
+              <strong style={{ color: "var(--allow-fg)" }}>
+                {(benchmark.accuracy * 100).toFixed(1)}%
+              </strong>
+            </span>
+            <span>
+              F1_SCORE:{" "}
+              <strong style={{ color: "var(--accent)" }}>
+                {(benchmark.f1_score * 100).toFixed(1)}%
+              </strong>
+            </span>
+            <span>
+              EXECUTED: <strong>{new Date(benchmark.timestamp).toLocaleString()}</strong>
+            </span>
+          </div>
+        )}
+      </header>
 
       {error && (
         <div className="alert alert-error" role="alert">
@@ -59,7 +86,7 @@ export function BenchmarkPage({
       )}
 
       {!benchmark ? (
-        <div className="card empty-state">
+        <div className="cti-panel empty-state">
           <ShieldAlert size={28} style={{ marginBottom: 8, opacity: 0.7 }} aria-hidden="true" />
           <div style={{ fontWeight: 600, fontSize: 15 }}>No Benchmark Results Yet</div>
           <p style={{ maxWidth: 520, margin: "8px auto 16px" }}>
@@ -81,28 +108,28 @@ export function BenchmarkPage({
           <div className="grid-4">
             <div className="metric-card">
               <div className="metric-label">Test Cases</div>
-              <div className="metric-value">{benchmark.total_cases}</div>
+              <div className="metric-value mono">{benchmark.total_cases}</div>
               <div className="metric-sub">
                 Run at {new Date(benchmark.timestamp).toLocaleTimeString()}
               </div>
             </div>
             <div className="metric-card">
               <div className="metric-label">Accuracy</div>
-              <div className="metric-value" style={{ color: "var(--allow-fg)" }}>
+              <div className="metric-value mono" style={{ color: "var(--allow-fg)" }}>
                 {(benchmark.accuracy * 100).toFixed(1)}%
               </div>
               <div className="metric-sub">F1: {(benchmark.f1_score * 100).toFixed(1)}%</div>
             </div>
             <div className="metric-card">
               <div className="metric-label">Precision / Recall</div>
-              <div className="metric-value" style={{ fontSize: 22 }}>
+              <div className="metric-value mono" style={{ fontSize: 21 }}>
                 {(benchmark.precision * 100).toFixed(1)}% / {(benchmark.recall * 100).toFixed(1)}%
               </div>
               <div className="metric-sub">Threat detection balance</div>
             </div>
             <div className="metric-card">
               <div className="metric-label">False-Positive Rate</div>
-              <div className="metric-value" style={{ color: "var(--sanitize-fg)" }}>
+              <div className="metric-value mono" style={{ color: "var(--sanitize-fg)" }}>
                 {(benchmark.false_positive_rate * 100).toFixed(1)}%
               </div>
               <div className="metric-sub">Benign prompts flagged</div>
@@ -110,7 +137,7 @@ export function BenchmarkPage({
           </div>
 
           <div className="grid-2">
-            <div className="card">
+            <div className="cti-panel">
               <h2 className="card-title">Confusion Matrix</h2>
               <div className="table-wrap">
                 <table>
@@ -124,19 +151,19 @@ export function BenchmarkPage({
                   <tbody>
                     <tr>
                       <th>Actual Threat</th>
-                      <td style={{ color: "var(--allow-fg)", fontWeight: 700 }}>
+                      <td className="mono" style={{ color: "var(--allow-fg)", fontWeight: 700 }}>
                         TP: {benchmark.confusion_matrix.true_positives}
                       </td>
-                      <td style={{ color: "var(--block-fg)", fontWeight: 700 }}>
+                      <td className="mono" style={{ color: "var(--block-fg)", fontWeight: 700 }}>
                         FN: {benchmark.confusion_matrix.false_negatives}
                       </td>
                     </tr>
                     <tr>
                       <th>Actual Safe</th>
-                      <td style={{ color: "var(--sanitize-fg)", fontWeight: 700 }}>
+                      <td className="mono" style={{ color: "var(--sanitize-fg)", fontWeight: 700 }}>
                         FP: {benchmark.confusion_matrix.false_positives}
                       </td>
-                      <td style={{ color: "var(--allow-fg)", fontWeight: 700 }}>
+                      <td className="mono" style={{ color: "var(--allow-fg)", fontWeight: 700 }}>
                         TN: {benchmark.confusion_matrix.true_negatives}
                       </td>
                     </tr>
@@ -148,30 +175,31 @@ export function BenchmarkPage({
               </p>
             </div>
 
-            <div className="card">
+            <div className="cti-panel">
               <h2 className="card-title">Per-Category Detection Rate (%)</h2>
               <div style={{ width: "100%", height: 240 }}>
                 <ResponsiveContainer>
                   <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 8 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="category" stroke="#94a3b8" fontSize={10} />
-                    <YAxis domain={[0, 100]} stroke="#94a3b8" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#182338" />
+                    <XAxis dataKey="category" stroke="#9aa8be" fontSize={10} />
+                    <YAxis domain={[0, 100]} stroke="#9aa8be" fontSize={11} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#0f172a",
-                        border: "1px solid #334155",
+                        backgroundColor: "#080e19",
+                        border: "1px solid #263654",
                         borderRadius: 6,
-                        color: "#f1f5f9",
+                        color: "#eef2f7",
                       }}
                     />
-                    <Bar dataKey="rate" name="Detection Rate (%)" fill="#34d399" radius={[4, 4, 0, 0]} />
+                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Bar dataKey="rate" name="Detection Rate (%)" fill="#34d399" radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
           </div>
 
-          <div className="card">
+          <div className="cti-panel">
             <h2 className="card-title">Detailed Test Case Results</h2>
             <div className="table-wrap">
               <table>

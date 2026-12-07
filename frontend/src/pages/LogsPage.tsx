@@ -31,22 +31,34 @@ export function LogsPage() {
 
   return (
     <div className="stack">
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Security Logs</h1>
-          <p className="page-subtitle">
-            Privacy-conscious audit trail. Full sensitive values and raw prompts are never exposed by default.
-          </p>
+      <header className="cti-header-bar">
+        <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <h1 className="page-title mono" style={{ letterSpacing: "0.03em" }}>
+              SECURITY AUDIT LOGS
+            </h1>
+            <p className="page-subtitle">
+              Privacy-preserving audit trail. Full sensitive values and raw prompts are never exposed by default.
+            </p>
+          </div>
+          <button type="button" className="btn btn-secondary" onClick={() => void loadLogs()}>
+            <RefreshCw size={14} aria-hidden="true" />
+            Refresh
+          </button>
         </div>
-        <button type="button" className="btn btn-secondary" onClick={() => void loadLogs()}>
-          <RefreshCw size={14} aria-hidden="true" />
-          Refresh
-        </button>
-      </div>
+        <div className="cti-meta-strip">
+          <span>
+            VISIBLE_EVENTS: <strong style={{ color: "var(--text-primary)" }}>{logs.length}</strong>
+          </span>
+          <span>
+            PRIVACY_MODE: <strong style={{ color: "var(--allow-fg)" }}>SHA-256_REDACTED</strong>
+          </span>
+        </div>
+      </header>
 
-      <div className="card row">
+      <div className="cti-panel row">
         <div style={{ flex: "1 1 240px", position: "relative" }}>
-          <label htmlFor="log-search" className="sr-only" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden" }}>
+          <label htmlFor="log-search" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden" }}>
             Search logs
           </label>
           <input
@@ -106,7 +118,7 @@ export function LogsPage() {
         </div>
       )}
 
-      <div className="card">
+      <div className="cti-panel">
         {loading ? (
           <div>Loading security logs...</div>
         ) : logs.length === 0 ? (
@@ -129,7 +141,7 @@ export function LogsPage() {
               <tbody>
                 {logs.map((entry) => (
                   <tr key={entry.scan_id}>
-                    <td style={{ whiteSpace: "nowrap", fontSize: 12 }}>
+                    <td className="mono" style={{ whiteSpace: "nowrap", fontSize: 11.5 }}>
                       {new Date(entry.timestamp).toLocaleString()}
                     </td>
                     <td className="mono" style={{ fontSize: 12 }}>
@@ -152,7 +164,7 @@ export function LogsPage() {
                         </div>
                       )}
                     </td>
-                    <td className="mono" style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+                    <td className="mono" style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
                       {entry.preview}
                     </td>
                   </tr>

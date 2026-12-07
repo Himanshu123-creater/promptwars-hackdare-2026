@@ -81,28 +81,43 @@ export function SettingsPage() {
   }
 
   if (loading || !draft || !settings) {
-    return <div className="card">Loading security policy settings...</div>;
+    return <div className="cti-panel">Loading security policy settings...</div>;
   }
 
   return (
     <div className="stack">
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Security Settings</h1>
-          <p className="page-subtitle">
-            Configure risk thresholds, enforcement policies, and privacy-preserving logging defaults.
-          </p>
+      <header className="cti-header-bar">
+        <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <h1 className="page-title mono" style={{ letterSpacing: "0.03em" }}>
+              POLICY & GATEWAY SETTINGS
+            </h1>
+            <p className="page-subtitle">
+              Configure risk thresholds, enforcement policies, and privacy-preserving logging defaults.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={saving}
+            onClick={() => void handleReset()}
+          >
+            <RotateCcw size={14} aria-hidden="true" />
+            Restore Safe Defaults
+          </button>
         </div>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={saving}
-          onClick={() => void handleReset()}
-        >
-          <RotateCcw size={14} aria-hidden="true" />
-          Restore Safe Defaults
-        </button>
-      </div>
+        <div className="cti-meta-strip">
+          <span>
+            BLOCK_THRESHOLD: <strong style={{ color: "var(--block-fg)" }}>{settings.block_threshold}/100</strong>
+          </span>
+          <span>
+            SANITIZE_THRESHOLD: <strong style={{ color: "var(--sanitize-fg)" }}>{settings.sanitize_threshold}/100</strong>
+          </span>
+          <span>
+            CRITICAL_BLOCK: <strong style={{ color: "var(--allow-fg)" }}>{settings.block_on_critical ? "ENABLED" : "DISABLED"}</strong>
+          </span>
+        </div>
+      </header>
 
       {error && (
         <div className="alert alert-error" role="alert">
@@ -142,9 +157,9 @@ export function SettingsPage() {
         </div>
       )}
 
-      <div className="card stack">
+      <div className="cti-panel stack">
         <div className="grid-2">
-          <div>
+          <div className="code-box">
             <label htmlFor="block-threshold" style={{ fontWeight: 600, display: "block", marginBottom: 6 }}>
               Block Threshold ({draft.block_threshold}/100)
             </label>
@@ -157,12 +172,12 @@ export function SettingsPage() {
               onChange={(e) => setDraft({ ...draft, block_threshold: Number(e.target.value) })}
               style={{ width: "100%" }}
             />
-            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+            <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 4 }}>
               Requests at or above this risk score are blocked. Safe default: 70.
             </div>
           </div>
 
-          <div>
+          <div className="code-box">
             <label htmlFor="sanitize-threshold" style={{ fontWeight: 600, display: "block", marginBottom: 6 }}>
               Sanitize Threshold ({draft.sanitize_threshold}/100)
             </label>
@@ -175,7 +190,7 @@ export function SettingsPage() {
               onChange={(e) => setDraft({ ...draft, sanitize_threshold: Number(e.target.value) })}
               style={{ width: "100%" }}
             />
-            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+            <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 4 }}>
               Requests at or above this score (below block) trigger sanitization. Safe default: 30.
             </div>
           </div>
@@ -228,7 +243,7 @@ export function SettingsPage() {
           <input
             id="max-chars"
             type="number"
-            className="input"
+            className="input mono"
             min={500}
             max={32000}
             value={draft.max_input_chars}

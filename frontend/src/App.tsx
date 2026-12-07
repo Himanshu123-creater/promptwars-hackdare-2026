@@ -152,7 +152,29 @@ export function App() {
         </div>
       </aside>
 
-      <main className="main-area">
+      <main className="main-area cti-grid-surface">
+        <div className="soc-topbar" role="status" aria-label="Gateway telemetry bar">
+          <div className="row" style={{ gap: 14 }}>
+            <span>
+              SYSTEM: <strong style={{ color: "var(--text-primary)" }}>PROMPTSHIELD_SOC</strong>
+            </span>
+            <span>
+              BOUNDARIES: <strong style={{ color: "var(--accent)" }}>INPUT + OUTPUT</strong>
+            </span>
+            <span>
+              ENGINE: <strong style={{ color: "var(--text-primary)" }}>DETERMINISTIC_RULES</strong>
+            </span>
+          </div>
+          <div className="row" style={{ gap: 10 }}>
+            <span>
+              <span className={`status-dot ${health ? "online" : "offline"}`} />
+              <strong style={{ color: health ? "var(--allow-fg)" : "var(--block-fg)" }}>
+                {health ? "GATEWAY_ONLINE" : "GATEWAY_OFFLINE"}
+              </strong>
+            </span>
+          </div>
+        </div>
+
         {activeTab === "overview" && (
           <OverviewPage
             stats={stats}

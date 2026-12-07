@@ -1,10 +1,31 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Callable, Optional
 
 from app.schemas.security import MatchedRule, Severity, ThreatCategory
+
+_ZERO_WIDTH_TRANSLATION = str.maketrans(
+    {
+        "\u200b": None,
+        "\u200c": None,
+        "\u200d": None,
+        "\ufeff": None,
+        "\u00a0": " ",
+    }
+)
+
+
+def normalize_for_inspection(text: str) -> str:
+    """
+    Deterministically normalize invisible/compatibility Unicode characters
+    (U+200B, U+200C, U+200D, U+FEFF, U+00A0) prior to regex rule evaluation
+    without modifying the caller's original text.
+    """
+    nfkc = unicodedata.normalize("NFKC", text)
+    return nfkc.translate(_ZERO_WIDTH_TRANSLATION)
 
 SEVERITY_WEIGHTS: dict[Severity, int] = {
     Severity.LOW: 15,

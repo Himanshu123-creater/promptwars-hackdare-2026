@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -13,6 +14,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  Legend,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -20,7 +22,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { BenchmarkResult, StatsResponse } from "../types/security";
+import { DecisionBadge } from "../components/DecisionBadge";
+import { api } from "../services/api";
+import type { BenchmarkResult, LogEntry, StatsResponse } from "../types/security";
 
 interface OverviewPageProps {
   stats: StatsResponse | null;
@@ -37,6 +41,23 @@ export function OverviewPage({
   error,
   onNavigate,
 }: OverviewPageProps) {
+  const [recentLogs, setRecentLogs] = useState<LogEntry[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .getLogs({ limit: 5 })
+      .then((logs) => {
+        if (active) setRecentLogs(logs);
+      })
+      .catch(() => {
+        if (active) setRecentLogs([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [stats?.total_scans]);
+
   const categoryData = stats
     ? Object.entries(stats.category_counts)
         .filter(([, count]) => count > 0)
@@ -59,30 +80,50 @@ export function OverviewPage({
 
   return (
     <div className="stack">
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Security Command Overview</h1>
-          <p className="page-subtitle">
-            Real-time gateway telemetry across input and output LLM inspection boundaries.
-          </p>
+      <header className="cti-header-bar">
+        <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <h1 className="page-title mono" style={{ letterSpacing: "0.03em" }}>
+              SECURITY COMMAND OVERVIEW
+            </h1>
+            <p className="page-subtitle">
+              Real-time gateway telemetry across input and output LLM inspection boundaries.
+            </p>
+          </div>
+          <div className="row">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => onNavigate("scanner")}
+            >
+              Open Live Scanner <ArrowRight size={15} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => onNavigate("mutation-lab")}
+            >
+              <Play size={14} aria-hidden="true" /> Mutation Lab
+            </button>
+          </div>
         </div>
-        <div className="row">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => onNavigate("scanner")}
-          >
-            Open Live Scanner <ArrowRight size={15} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => onNavigate("mutation-lab")}
-          >
-            <Play size={14} aria-hidden="true" /> Mutation Lab
-          </button>
+        <div className="cti-meta-strip">
+          <span>
+            TOTAL_SCANS: <strong style={{ color: "var(--text-primary)" }}>{stats?.total_scans ?? 0}</strong>
+          </span>
+          <span>
+            INPUT_BOUNDARY: <strong style={{ color: "var(--accent)" }}>{stats?.input_scans ?? 0}</strong>
+          </span>
+          <span>
+            OUTPUT_BOUNDARY: <strong style={{ color: "var(--accent)" }}>{stats?.output_scans ?? 0}</strong>
+          </span>
+          <span>
+            BENCHMARK: <strong style={{ color: benchmark ? "var(--allow-fg)" : "var(--text-muted)" }}>
+              {benchmark ? `${(benchmark.accuracy * 100).toFixed(1)}% ACC` : "NOT_RUN"}
+            </strong>
+          </span>
         </div>
-      </div>
+      </header>
 
       {error && (
         <div className="alert alert-error" role="alert">
@@ -91,7 +132,7 @@ export function OverviewPage({
       )}
 
       {loading && !stats ? (
-        <div className="card">Loading gateway telemetry...</div>
+        <div className="cti-panel">Loading gateway telemetry...</div>
       ) : (
         <>
           <div className="grid-4">
@@ -102,7 +143,7 @@ export function OverviewPage({
                   <ScanLine size={15} aria-hidden="true" />
                 </span>
               </div>
-              <div className="metric-value">{stats?.total_scans ?? 0}</div>
+              <div className="metric-value mono">{stats?.total_scans ?? 0}</div>
               <div className="metric-sub">
                 {stats
                   ? `${stats.input_scans} input · ${stats.output_scans} output`
@@ -117,7 +158,7 @@ export function OverviewPage({
                   <ShieldAlert size={15} aria-hidden="true" />
                 </span>
               </div>
-              <div className="metric-value" style={{ color: "var(--block-fg)" }}>
+              <div className="metric-value mono" style={{ color: "var(--block-fg)" }}>
                 {stats?.blocked_count ?? 0}
               </div>
               <div className="metric-sub">Policy-violating prompts & leaks</div>
@@ -130,7 +171,7 @@ export function OverviewPage({
                   <AlertTriangle size={15} aria-hidden="true" />
                 </span>
               </div>
-              <div className="metric-value" style={{ color: "var(--sanitize-fg)" }}>
+              <div className="metric-value mono" style={{ color: "var(--sanitize-fg)" }}>
                 {stats?.sanitized_count ?? 0}
               </div>
               <div className="metric-sub">PII & synthetic secrets masked</div>
@@ -138,12 +179,12 @@ export function OverviewPage({
 
             <div className="metric-card">
               <div className="metric-header">
-                <span className="metric-label">Average Security Risk</span>
+                <span className="metric-label">Average Risk Score</span>
                 <span className="metric-icon" style={{ color: "var(--accent)" }}>
                   <Gauge size={15} aria-hidden="true" />
                 </span>
               </div>
-              <div className="metric-value" style={{ color: "var(--accent)" }}>
+              <div className="metric-value mono" style={{ color: "var(--accent)" }}>
                 {avgRisk}
                 <span style={{ fontSize: 14, color: "var(--text-muted)", fontWeight: 500 }}>
                   {" "}
@@ -168,7 +209,7 @@ export function OverviewPage({
           </div>
 
           <div className="grid-2">
-            <div className="card">
+            <div className="cti-panel">
               <h2 className="card-title">Decision Distribution</h2>
               {decisionData.length === 0 ? (
                 <div className="empty-state">
@@ -197,12 +238,13 @@ export function OverviewPage({
                         </Pie>
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "#090f1c",
-                            border: "1px solid #2a3a57",
+                            backgroundColor: "#080e19",
+                            border: "1px solid #263654",
                             borderRadius: 6,
                             color: "#eef2f7",
                           }}
                         />
+                        <Legend wrapperStyle={{ fontSize: 11 }} />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
@@ -233,7 +275,7 @@ export function OverviewPage({
               )}
             </div>
 
-            <div className="card">
+            <div className="cti-panel">
               <h2 className="card-title">Threat Activity by Category</h2>
               {categoryData.length === 0 ? (
                 <div className="empty-state">
@@ -250,18 +292,18 @@ export function OverviewPage({
                       data={categoryData}
                       margin={{ top: 8, right: 12, left: -12, bottom: 8 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#1a253b" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#182338" />
                       <XAxis dataKey="category" stroke="#9aa8be" fontSize={10.5} />
                       <YAxis allowDecimals={false} stroke="#9aa8be" fontSize={11} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#090f1c",
-                          border: "1px solid #2a3a57",
+                          backgroundColor: "#080e19",
+                          border: "1px solid #263654",
                           borderRadius: 6,
                           color: "#eef2f7",
                         }}
                       />
-                      <Bar dataKey="count" fill="#38bdf8" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="count" name="Detections" fill="#38bdf8" radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -269,59 +311,114 @@ export function OverviewPage({
             </div>
           </div>
 
-          <div className="card">
-            <div className="row" style={{ justifyContent: "space-between", marginBottom: 12 }}>
-              <h2 className="card-title" style={{ margin: 0 }}>
-                Latest Red-Team Benchmark Status
-              </h2>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => onNavigate("benchmark")}
-              >
-                Open Benchmark
-              </button>
+          <div className="grid-2">
+            <div className="cti-panel">
+              <div className="row" style={{ justifyContent: "space-between", marginBottom: 12 }}>
+                <h2 className="card-title" style={{ margin: 0 }}>
+                  Recent Security Activity
+                </h2>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ padding: "5px 10px", fontSize: 12 }}
+                  onClick={() => onNavigate("logs")}
+                >
+                  View All Logs
+                </button>
+              </div>
+              {recentLogs.length === 0 ? (
+                <div className="empty-state">
+                  No recent scan events yet. Run a scan in the Live Scanner to populate the audit feed.
+                </div>
+              ) : (
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Boundary</th>
+                        <th>Decision</th>
+                        <th>Risk</th>
+                        <th>Rules</th>
+                        <th>Timestamp</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recentLogs.map((log) => (
+                        <tr key={log.scan_id}>
+                          <td className="mono">{log.scan_type}</td>
+                          <td>
+                            <DecisionBadge decision={log.decision} />
+                          </td>
+                          <td className="mono">{log.risk_score}</td>
+                          <td className="mono" style={{ fontSize: 11.5 }}>
+                            {log.matched_rule_ids.join(", ") || "—"}
+                          </td>
+                          <td style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+                            {new Date(log.timestamp).toLocaleTimeString()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
-            {!benchmark ? (
-              <div className="empty-state">
-                <ShieldCheck size={24} style={{ marginBottom: 8, opacity: 0.7 }} aria-hidden="true" />
-                <div>Benchmark has not been executed in this session.</div>
-                <div style={{ fontSize: 12, marginTop: 4 }}>
-                  Run the 28-case red-team benchmark to measure accuracy, precision, recall, and false positives.
-                </div>
+
+            <div className="cti-panel">
+              <div className="row" style={{ justifyContent: "space-between", marginBottom: 12 }}>
+                <h2 className="card-title" style={{ margin: 0 }}>
+                  Latest Red-Team Benchmark
+                </h2>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ padding: "5px 10px", fontSize: 12 }}
+                  onClick={() => onNavigate("benchmark")}
+                >
+                  Open Benchmark
+                </button>
               </div>
-            ) : (
-              <div className="grid-4">
-                <div className="code-box">
-                  <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>ACCURACY</div>
-                  <div style={{ fontSize: 20, fontWeight: 700, color: "var(--allow-fg)" }}>
-                    {(benchmark.accuracy * 100).toFixed(1)}%
+              {!benchmark ? (
+                <div className="empty-state">
+                  <ShieldCheck size={24} style={{ marginBottom: 8, opacity: 0.7 }} aria-hidden="true" />
+                  <div>Benchmark has not been executed in this session.</div>
+                  <div style={{ fontSize: 12, marginTop: 4 }}>
+                    Run the 28-case red-team benchmark to measure accuracy, precision, recall, and FPR.
                   </div>
                 </div>
-                <div className="code-box">
-                  <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>F1 SCORE</div>
-                  <div style={{ fontSize: 20, fontWeight: 700 }}>
-                    {(benchmark.f1_score * 100).toFixed(1)}%
+              ) : (
+                <div className="grid-2" style={{ gap: 10 }}>
+                  <div className="code-box">
+                    <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>ACCURACY</div>
+                    <div style={{ fontSize: 20, fontWeight: 700, color: "var(--allow-fg)" }}>
+                      {(benchmark.accuracy * 100).toFixed(1)}%
+                    </div>
+                  </div>
+                  <div className="code-box">
+                    <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>F1 SCORE</div>
+                    <div style={{ fontSize: 20, fontWeight: 700 }}>
+                      {(benchmark.f1_score * 100).toFixed(1)}%
+                    </div>
+                  </div>
+                  <div className="code-box">
+                    <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>
+                      PRECISION / RECALL
+                    </div>
+                    <div style={{ fontSize: 16, fontWeight: 600 }}>
+                      {(benchmark.precision * 100).toFixed(1)}% / {(benchmark.recall * 100).toFixed(1)}%
+                    </div>
+                  </div>
+                  <div className="code-box">
+                    <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>
+                      FALSE POSITIVE RATE
+                    </div>
+                    <div style={{ fontSize: 16, fontWeight: 600 }}>
+                      {(benchmark.false_positive_rate * 100).toFixed(1)}%
+                    </div>
                   </div>
                 </div>
-                <div className="code-box">
-                  <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>
-                    PRECISION / RECALL
-                  </div>
-                  <div style={{ fontSize: 17, fontWeight: 600 }}>
-                    {(benchmark.precision * 100).toFixed(1)}% / {(benchmark.recall * 100).toFixed(1)}%
-                  </div>
-                </div>
-                <div className="code-box">
-                  <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>
-                    FALSE POSITIVE RATE
-                  </div>
-                  <div style={{ fontSize: 17, fontWeight: 600 }}>
-                    {(benchmark.false_positive_rate * 100).toFixed(1)}%
-                  </div>
-                </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </>
       )}
