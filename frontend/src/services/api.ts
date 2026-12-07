@@ -1,8 +1,13 @@
 import type {
   BenchmarkResult,
   Decision,
+  ExperimentComparison,
+  ExperimentConfig,
+  ExperimentReport,
+  ExperimentSummary,
   HealthResponse,
   LogEntry,
+  MutationLabMetadata,
   ScanResponse,
   ScanType,
   SecuritySettings,
@@ -78,4 +83,32 @@ export const api = {
     }),
 
   getBenchmarkResults: () => request<BenchmarkResult | null>("/benchmark/results"),
+
+  getMutationLabMetadata: () => request<MutationLabMetadata>("/mutation-lab/metadata"),
+
+  runMutationExperiment: (config: ExperimentConfig) =>
+    request<ExperimentReport>("/mutation-lab/experiments/run", {
+      method: "POST",
+      body: JSON.stringify(config),
+    }),
+
+  listMutationExperiments: () => request<ExperimentSummary[]>("/mutation-lab/experiments"),
+
+  getMutationExperiment: (id: string) =>
+    request<ExperimentReport>(`/mutation-lab/experiments/${encodeURIComponent(id)}`),
+
+  rerunMutationExperiment: (id: string) =>
+    request<ExperimentReport>(`/mutation-lab/experiments/${encodeURIComponent(id)}/rerun`, {
+      method: "POST",
+    }),
+
+  compareMutationExperiments: (baselineId: string, candidateId: string) =>
+    request<ExperimentComparison>(
+      `/mutation-lab/experiments/compare?baseline_id=${encodeURIComponent(
+        baselineId
+      )}&candidate_id=${encodeURIComponent(candidateId)}`
+    ),
+
+  getMutationExportUrl: (id: string, format: "csv" | "json") =>
+    `${API_BASE}/mutation-lab/experiments/${encodeURIComponent(id)}/export?format=${format}`,
 };

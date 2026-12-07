@@ -4,7 +4,16 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import PlainTextResponse
 
+from app.mutation_lab import mutation_lab_service
+from app.schemas.mutation_lab import (
+    ExperimentComparison,
+    ExperimentConfig,
+    ExperimentReport,
+    ExperimentSummary,
+    MutationLabMetadata,
+)
 from app.schemas.security import (
     Decision,
     HealthResponse,
@@ -98,3 +107,70 @@ def run_benchmark() -> BenchmarkResult:
 @router.get("/benchmark/results", response_model=Optional[BenchmarkResult])
 def get_benchmark_results() -> Optional[BenchmarkResult]:
     return benchmark_service.get_latest()
+
+
+@router.get("/mutation-lab/metadata", response_model=MutationLabMetadata)
+def get_mutation_lab_metadata() -> MutationLabMetadata:
+    return mutation_lab_service.get_metadata()
+
+
+@router.post("/mutation-lab/experiments/run", response_model=ExperimentReport)
+def run_mutation_experiment(config: ExperimentConfig) -> ExperimentReport:
+    try:
+        return mutation_lab_service.run_experiment(config, firewall_service)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.get("/mutation-lab/experiments", response_model=list[ExperimentSummary])
+def list_mutation_experiments() -> list[ExperimentSummary]:
+    return mutation_lab_service.list_experiments()
+
+
+@router.get("/mutation-lab/experiments/compare", response_model=ExperimentComparison)
+def compare_mutation_experiments(
+    baseline_id: str = Query(...),
+    candidate_id: str = Query(...),
+) -> ExperimentComparison:
+    try:
+        return mutation_lab_service.compare_experiments(baseline_id, candidate_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/mutation-lab/experiments/{experiment_id}", response_model=ExperimentReport)
+def get_mutation_experiment(experiment_id: str) -> ExperimentReport:
+    report = mutation_lab_service.get_experiment(experiment_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
+    return report
+
+
+@router.post("/mutation-lab/experiments/{experiment_id}/rerun", response_model=ExperimentReport)
+def rerun_mutation_experiment(experiment_id: str) -> ExperimentReport:
+    try:
+        return mutation_lab_service.rerun_experiment(experiment_id, firewall_service)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/mutation-lab/experiments/{experiment_id}/export")
+def export_mutation_experiment(
+    experiment_id: str,
+    format: str = Query(default="json", pattern="^(json|csv)$"),
+) -> PlainTextResponse:
+    try:
+        content, media_type = mutation_lab_service.export_experiment(experiment_id, format)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    ext = "csv" if format == "csv" else "json"
+    return PlainTextResponse(
+        content=content,
+        media_type=media_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="promptshield-{experiment_id}.{ext}"'
+        },
+    )

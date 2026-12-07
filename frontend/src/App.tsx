@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
+  Dna,
   FileText,
   FlaskConical,
   ScanSearch,
@@ -9,13 +10,14 @@ import {
 } from "lucide-react";
 import { BenchmarkPage } from "./pages/BenchmarkPage";
 import { LogsPage } from "./pages/LogsPage";
+import { MutationLabPage } from "./pages/MutationLabPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { ScannerPage } from "./pages/ScannerPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { api } from "./services/api";
 import type { BenchmarkResult, HealthResponse, StatsResponse } from "./types/security";
 
-type TabId = "overview" | "scanner" | "benchmark" | "logs" | "settings";
+type TabId = "overview" | "scanner" | "benchmark" | "mutation-lab" | "logs" | "settings";
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
@@ -73,6 +75,7 @@ export function App() {
     { id: "overview", label: "Overview", icon: <Activity size={16} aria-hidden="true" /> },
     { id: "scanner", label: "Live Scanner", icon: <ScanSearch size={16} aria-hidden="true" /> },
     { id: "benchmark", label: "Red-Team Benchmark", icon: <FlaskConical size={16} aria-hidden="true" /> },
+    { id: "mutation-lab", label: "Adaptive Red-Team Mutation Lab", icon: <Dna size={16} aria-hidden="true" /> },
     { id: "logs", label: "Security Logs", icon: <FileText size={16} aria-hidden="true" /> },
     { id: "settings", label: "Settings", icon: <Settings size={16} aria-hidden="true" /> },
   ];
@@ -137,6 +140,7 @@ export function App() {
             onRunBenchmark={() => void handleRunBenchmark()}
           />
         )}
+        {activeTab === "mutation-lab" && <MutationLabPage />}
         {activeTab === "logs" && <LogsPage />}
         {activeTab === "settings" && <SettingsPage />}
       </main>

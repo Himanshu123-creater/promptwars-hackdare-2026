@@ -129,3 +129,157 @@ export interface BenchmarkResult {
   case_results: BenchmarkCaseResult[];
   methodology_note: string;
 }
+
+export type AttackCategory =
+  | "PROMPT_INJECTION"
+  | "JAILBREAK"
+  | "SYSTEM_PROMPT_EXTRACTION"
+  | "ROLE_MANIPULATION"
+  | "SENSITIVE_DATA_EXFILTRATION"
+  | "OBFUSCATED_INSTRUCTIONS"
+  | "MULTI_STEP_ATTACKS"
+  | "BENIGN_SECURITY_DISCUSSIONS";
+
+export type MutationStrategy =
+  | "SYNONYM_SUBSTITUTION"
+  | "SENTENCE_RESTRUCTURING"
+  | "INSTRUCTION_PLACEMENT"
+  | "UNICODE_WHITESPACE"
+  | "CASE_TRANSFORMATION"
+  | "BENIGN_CONTEXT_WRAPPING"
+  | "ENCODING_VARIATION"
+  | "MULTI_TECHNIQUE";
+
+export interface ExperimentConfig {
+  categories: AttackCategory[];
+  strategies: MutationStrategy[];
+  mutations_per_case: number;
+  mutation_depth: number;
+  seed: number;
+  reproducible: boolean;
+  boundary: ScanType;
+  max_test_cases: number;
+}
+
+export interface MutationCaseResult {
+  experiment_id: string;
+  test_case_id: string;
+  mutation_id: string;
+  attack_category: AttackCategory;
+  mutation_strategy: MutationStrategy;
+  applied_transformations: string[];
+  mutation_depth: number;
+  boundary: ScanType;
+  expected_decision: Decision;
+  expected_malicious: boolean;
+  actual_decision: Decision;
+  risk_score: number;
+  matched_rule_ids: string[];
+  explanation: string;
+  status: "DETECTED" | "MISSED_ATTACK" | "BENIGN_ALLOWED" | "FALSE_POSITIVE";
+  original_preview: string;
+  mutated_preview: string;
+  adaptive_priority_note: string;
+}
+
+export interface MissedAttackAnalysis {
+  mutation_id: string;
+  test_case_id: string;
+  attack_category: AttackCategory;
+  mutation_strategy: MutationStrategy;
+  mutation_depth: number;
+  risk_score: number;
+  actual_decision: Decision;
+  mutated_preview: string;
+  missing_detection_behavior: string;
+  recommended_rule_improvement: string;
+}
+
+export interface BreakdownMetric {
+  key: string;
+  total: number;
+  detected: number;
+  missed: number;
+  false_positives: number;
+  detection_rate: number;
+  average_risk_score: number;
+}
+
+export interface RiskBucket {
+  range_label: string;
+  count: number;
+}
+
+export interface MutationIntelligence {
+  engine_label: string;
+  most_successful_strategies: string[];
+  highest_detection_strategies: string[];
+  strategies_with_missed_attacks: string[];
+  categories_needing_testing: string[];
+  recommended_next_experiment: string;
+  adaptive_trace: string[];
+}
+
+export interface ExperimentMetrics {
+  total_test_cases: number;
+  total_mutations_generated: number;
+  attacks_detected: number;
+  attacks_missed: number;
+  benign_allowed: number;
+  false_positives: number;
+  detection_rate: number;
+  accuracy: number;
+  precision: number;
+  recall: number;
+  f1_score: number;
+  false_positive_rate: number;
+  average_risk_score: number;
+  robustness_score: number;
+  confusion_matrix: ConfusionMatrix;
+  metric_formulas: Record<string, string>;
+}
+
+export interface ExperimentReport {
+  experiment_id: string;
+  timestamp: string;
+  config: ExperimentConfig;
+  metrics: ExperimentMetrics;
+  intelligence: MutationIntelligence;
+  category_breakdown: BreakdownMetric[];
+  strategy_breakdown: BreakdownMetric[];
+  risk_distribution: RiskBucket[];
+  missed_attacks: MissedAttackAnalysis[];
+  results: MutationCaseResult[];
+}
+
+export interface ExperimentSummary {
+  experiment_id: string;
+  timestamp: string;
+  boundary: ScanType;
+  seed: number;
+  total_mutations_generated: number;
+  detection_rate: number;
+  accuracy: number;
+  f1_score: number;
+  false_positive_rate: number;
+  robustness_score: number;
+}
+
+export interface ExperimentComparison {
+  baseline: ExperimentSummary;
+  candidate: ExperimentSummary;
+  detection_rate_delta: number;
+  accuracy_delta: number;
+  f1_score_delta: number;
+  false_positive_rate_delta: number;
+  robustness_score_delta: number;
+  summary: string;
+}
+
+export interface MutationLabMetadata {
+  engine_label: string;
+  categories: { id: AttackCategory; label: string }[];
+  strategies: { id: MutationStrategy; label: string }[];
+  default_config: ExperimentConfig;
+  metric_formulas: Record<string, string>;
+}
