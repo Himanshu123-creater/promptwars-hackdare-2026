@@ -17,6 +17,7 @@ from app.schemas.security import (
     StatsResponse,
 )
 from app.services.firewall import firewall_service
+from benchmark.runner import BenchmarkResult, benchmark_service
 
 router = APIRouter(prefix="/api", tags=["PromptShield"])
 
@@ -87,3 +88,13 @@ def update_settings(patch: SettingsUpdateRequest) -> SecuritySettings:
 @router.post("/settings/reset", response_model=SecuritySettings)
 def reset_settings() -> SecuritySettings:
     return firewall_service.reset_settings()
+
+
+@router.post("/benchmark/run", response_model=BenchmarkResult)
+def run_benchmark() -> BenchmarkResult:
+    return benchmark_service.run(firewall_service)
+
+
+@router.get("/benchmark/results", response_model=Optional[BenchmarkResult])
+def get_benchmark_results() -> Optional[BenchmarkResult]:
+    return benchmark_service.get_latest()
