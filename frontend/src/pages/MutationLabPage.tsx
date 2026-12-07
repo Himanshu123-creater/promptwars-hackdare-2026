@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertOctagon,
+  Check,
   Download,
   Eye,
   FlaskConical,
@@ -285,20 +286,43 @@ export function MutationLabPage() {
 
         <div className="grid-2">
           <div>
-            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>
-              ATTACK CATEGORIES ({config.categories.length} selected)
+            <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
+              <span style={{ fontSize: 11.5, fontWeight: 600, color: "var(--text-secondary)", letterSpacing: "0.04em" }}>
+                ATTACK CATEGORIES ({config.categories.length}/{metadata.categories.length} selected)
+              </span>
+              <div className="row" style={{ gap: 6 }}>
+                <button
+                  type="button"
+                  className="chip"
+                  style={{ padding: "2px 8px", fontSize: 11 }}
+                  onClick={() =>
+                    setConfig({ ...config, categories: metadata.categories.map((c) => c.id) })
+                  }
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  className="chip"
+                  style={{ padding: "2px 8px", fontSize: 11 }}
+                  onClick={() => setConfig({ ...config, categories: [] })}
+                >
+                  Clear
+                </button>
+              </div>
             </div>
-            <div className="row" style={{ gap: 6 }}>
+            <div className="chip-group">
               {metadata.categories.map((cat) => {
                 const active = config.categories.includes(cat.id);
                 return (
                   <button
                     key={cat.id}
                     type="button"
-                    className={`btn ${active ? "btn-primary" : "btn-secondary"}`}
-                    style={{ padding: "5px 10px", fontSize: 11.5 }}
+                    aria-pressed={active}
+                    className={`chip ${active ? "selected" : ""}`}
                     onClick={() => toggleCategory(cat.id)}
                   >
+                    {active && <Check size={12} color="var(--accent)" aria-hidden="true" />}
                     {cat.label}
                   </button>
                 );
@@ -307,20 +331,43 @@ export function MutationLabPage() {
           </div>
 
           <div>
-            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>
-              MUTATION STRATEGIES ({config.strategies.length} selected)
+            <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
+              <span style={{ fontSize: 11.5, fontWeight: 600, color: "var(--text-secondary)", letterSpacing: "0.04em" }}>
+                MUTATION STRATEGIES ({config.strategies.length}/{metadata.strategies.length} selected)
+              </span>
+              <div className="row" style={{ gap: 6 }}>
+                <button
+                  type="button"
+                  className="chip"
+                  style={{ padding: "2px 8px", fontSize: 11 }}
+                  onClick={() =>
+                    setConfig({ ...config, strategies: metadata.strategies.map((s) => s.id) })
+                  }
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  className="chip"
+                  style={{ padding: "2px 8px", fontSize: 11 }}
+                  onClick={() => setConfig({ ...config, strategies: [] })}
+                >
+                  Clear
+                </button>
+              </div>
             </div>
-            <div className="row" style={{ gap: 6 }}>
+            <div className="chip-group">
               {metadata.strategies.map((s) => {
                 const active = config.strategies.includes(s.id);
                 return (
                   <button
                     key={s.id}
                     type="button"
-                    className={`btn ${active ? "btn-primary" : "btn-secondary"}`}
-                    style={{ padding: "5px 10px", fontSize: 11.5 }}
+                    aria-pressed={active}
+                    className={`chip ${active ? "selected" : ""}`}
                     onClick={() => toggleStrategy(s.id)}
                   >
+                    {active && <Check size={12} color="var(--accent)" aria-hidden="true" />}
                     {s.label}
                   </button>
                 );

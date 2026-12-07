@@ -93,8 +93,41 @@ export function App() {
           </div>
         </div>
 
-        <nav className="nav-list">
-          {navItems.map((item) => (
+        <nav className="nav-list" aria-label="Security console sections">
+          <div className="nav-section-label">Operations</div>
+          {navItems.slice(0, 2).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`nav-btn ${activeTab === item.id ? "active" : ""}`}
+              aria-current={activeTab === item.id ? "page" : undefined}
+              onClick={() => setActiveTab(item.id)}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
+
+          <div className="nav-section-label" style={{ marginTop: 12 }}>
+            Adversarial Testing
+          </div>
+          {navItems.slice(2, 4).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`nav-btn ${activeTab === item.id ? "active" : ""}`}
+              aria-current={activeTab === item.id ? "page" : undefined}
+              onClick={() => setActiveTab(item.id)}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
+
+          <div className="nav-section-label" style={{ marginTop: 12 }}>
+            Governance
+          </div>
+          {navItems.slice(4).map((item) => (
             <button
               key={item.id}
               type="button"

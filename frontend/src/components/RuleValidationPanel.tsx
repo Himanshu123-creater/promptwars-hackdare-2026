@@ -1,14 +1,49 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Play, PlusCircle, ShieldCheck, ShieldPlus } from "lucide-react";
+import { Check, CheckCircle2, Play, PlusCircle, ShieldCheck, ShieldPlus } from "lucide-react";
 import { api } from "../services/api";
 import type {
   ActiveRuleInfo,
   RuleProposal,
   RuleProposalCreate,
+  RuleStatus,
   ScanType,
   Severity,
   ThreatCategory,
 } from "../types/security";
+
+const LIFECYCLE_STEPS: RuleStatus[] = [
+  "PROPOSED",
+  "TESTING",
+  "VALIDATED",
+  "APPROVED",
+  "ACTIVE",
+];
+
+function LifecycleStepper({ status }: { status: RuleStatus }) {
+  const currentIdx = LIFECYCLE_STEPS.indexOf(status);
+  return (
+    <div className="lifecycle-stepper" aria-label={`Rule lifecycle: ${status}`}>
+      {LIFECYCLE_STEPS.map((step, idx) => {
+        const isDone = idx < currentIdx || (status === "ACTIVE" && idx === currentIdx);
+        const isCurrent = idx === currentIdx && status !== "ACTIVE";
+        const cls = isDone ? "lifecycle-step done" : isCurrent ? "lifecycle-step current" : "lifecycle-step";
+        return (
+          <span key={step} className="row" style={{ gap: 6 }}>
+            <span className={cls}>
+              {isDone && <Check size={11} aria-hidden="true" />}
+              {step}
+            </span>
+            {idx < LIFECYCLE_STEPS.length - 1 && (
+              <span className="lifecycle-arrow" aria-hidden="true">
+                →
+              </span>
+            )}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
 
 interface RuleValidationPanelProps {
   prefill?: {
@@ -375,7 +410,6 @@ export function RuleValidationPanel({ prefill }: RuleValidationPanelProps) {
             <div key={p.proposal_id} className="code-box stack" style={{ gap: 8 }}>
               <div className="row" style={{ justifyContent: "space-between" }}>
                 <div className="row">
-                  <span className="badge badge-neutral mono">{p.status}</span>
                   <strong>{p.rule_id}</strong>
                   <span className="badge badge-neutral">{p.boundary}</span>
                   <span className="badge badge-neutral">{p.category}</span>
@@ -396,7 +430,7 @@ export function RuleValidationPanel({ prefill }: RuleValidationPanelProps) {
                   {p.status === "VALIDATED" && (
                     <button
                       type="button"
-                      className="btn btn-primary"
+                      className="btn btn-approve"
                       style={{ padding: "5px 10px", fontSize: 12 }}
                       disabled={busy}
                       onClick={() => void handleApprove(p.proposal_id)}
@@ -407,7 +441,7 @@ export function RuleValidationPanel({ prefill }: RuleValidationPanelProps) {
                   {p.status === "APPROVED" && (
                     <button
                       type="button"
-                      className="btn btn-primary"
+                      className="btn btn-activate"
                       style={{ padding: "5px 10px", fontSize: 12 }}
                       disabled={busy}
                       onClick={() => void handleActivate(p.proposal_id)}
@@ -417,6 +451,8 @@ export function RuleValidationPanel({ prefill }: RuleValidationPanelProps) {
                   )}
                 </div>
               </div>
+
+              <LifecycleStepper status={p.status} />
 
               <div style={{ fontSize: 12.5 }}>
                 <strong>Pattern:</strong> <span className="mono">{p.pattern}</span>
