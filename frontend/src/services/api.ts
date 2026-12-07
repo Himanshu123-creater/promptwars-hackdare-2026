@@ -1,4 +1,5 @@
 import type {
+  ActiveRuleInfo,
   BenchmarkResult,
   Decision,
   ExperimentComparison,
@@ -8,6 +9,8 @@ import type {
   HealthResponse,
   LogEntry,
   MutationLabMetadata,
+  RuleProposal,
+  RuleProposalCreate,
   ScanResponse,
   ScanType,
   SecuritySettings,
@@ -111,4 +114,31 @@ export const api = {
 
   getMutationExportUrl: (id: string, format: "csv" | "json") =>
     `${API_BASE}/mutation-lab/experiments/${encodeURIComponent(id)}/export?format=${format}`,
+
+  listActiveRules: () => request<ActiveRuleInfo[]>("/rules/active"),
+
+  listRuleProposals: () => request<RuleProposal[]>("/rules/proposals"),
+
+  createRuleProposal: (payload: RuleProposalCreate) =>
+    request<RuleProposal>("/rules/proposals", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  validateRuleProposal: (proposalId: string) =>
+    request<RuleProposal>(`/rules/proposals/${encodeURIComponent(proposalId)}/validate`, {
+      method: "POST",
+    }),
+
+  approveRuleProposal: (proposalId: string, approvedBy: string) =>
+    request<RuleProposal>(`/rules/proposals/${encodeURIComponent(proposalId)}/approve`, {
+      method: "POST",
+      body: JSON.stringify({ approved_by: approvedBy, confirm_approval: true }),
+    }),
+
+  activateRuleProposal: (proposalId: string) =>
+    request<RuleProposal>(`/rules/proposals/${encodeURIComponent(proposalId)}/activate`, {
+      method: "POST",
+      body: JSON.stringify({ confirm_activation: true }),
+    }),
 };

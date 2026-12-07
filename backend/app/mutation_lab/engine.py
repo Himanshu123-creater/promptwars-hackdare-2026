@@ -175,6 +175,9 @@ class MutationLabService:
             raise ValueError("No synthetic test cases match the selected categories and boundary.")
 
         experiment_id = f"exp-{uuid.uuid4().hex[:10]}"
+        # Capture a read-only snapshot of active production rules for this boundary
+        active_rules_snapshot = list(firewall.get_active_rules(config.boundary))
+        snapshot_rule_ids = [r.rule_id for r in active_rules_snapshot]
         strategy_stats: dict[MutationStrategy, dict[str, int]] = {
             s: {"attempts": 0, "misses": 0, "detected": 0} for s in config.strategies
         }
@@ -261,6 +264,7 @@ class MutationLabService:
                             mutation_depth=config.mutation_depth,
                             risk_score=scan_res.risk_score,
                             actual_decision=scan_res.decision,
+                            matched_rules=[r.rule_id for r in scan_res.matched_rules],
                             mutated_preview=masked_mut,
                             missing_detection_behavior=(
                                 f"Expected {case.expected_decision.value} for {case.category.value}, "
@@ -284,6 +288,7 @@ class MutationLabService:
             experiment_id=experiment_id,
             timestamp=datetime.now(timezone.utc),
             config=effective_config,
+            active_rule_snapshot_ids=snapshot_rule_ids,
             metrics=metrics,
             intelligence=intelligence,
             category_breakdown=cat_breakdown,

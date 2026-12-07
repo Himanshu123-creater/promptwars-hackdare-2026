@@ -159,6 +159,7 @@ export interface ExperimentConfig {
   reproducible: boolean;
   boundary: ScanType;
   max_test_cases: number;
+  test_against_active_rules: boolean;
 }
 
 export interface MutationCaseResult {
@@ -190,6 +191,7 @@ export interface MissedAttackAnalysis {
   mutation_depth: number;
   risk_score: number;
   actual_decision: Decision;
+  matched_rules: string[];
   mutated_preview: string;
   missing_detection_behavior: string;
   recommended_rule_improvement: string;
@@ -243,6 +245,7 @@ export interface ExperimentReport {
   experiment_id: string;
   timestamp: string;
   config: ExperimentConfig;
+  active_rule_snapshot_ids: string[];
   metrics: ExperimentMetrics;
   intelligence: MutationIntelligence;
   category_breakdown: BreakdownMetric[];
@@ -282,4 +285,59 @@ export interface MutationLabMetadata {
   strategies: { id: MutationStrategy; label: string }[];
   default_config: ExperimentConfig;
   metric_formulas: Record<string, string>;
+}
+
+export type RuleStatus = "PROPOSED" | "TESTING" | "VALIDATED" | "APPROVED" | "ACTIVE";
+
+export interface ActiveRuleInfo {
+  rule_id: string;
+  boundary: ScanType;
+  category: ThreatCategory;
+  description: string;
+  severity: Severity;
+  weight: number;
+  explanation: string;
+  is_custom: boolean;
+}
+
+export interface RuleProposalCreate {
+  rule_id: string;
+  boundary: ScanType;
+  category: ThreatCategory;
+  description: string;
+  severity: Severity;
+  pattern: string;
+  explanation: string;
+  source_mutation_id?: string | null;
+  target_sample_text?: string | null;
+}
+
+export interface RuleValidationReport {
+  tested_at: string;
+  passed: boolean;
+  benign_cases_tested: number;
+  benign_false_positives: number;
+  benchmark_cases_tested: number;
+  benchmark_accuracy: number;
+  rt027_preserved: boolean;
+  catches_target_sample?: boolean | null;
+  notes: string[];
+}
+
+export interface RuleProposal {
+  proposal_id: string;
+  rule_id: string;
+  boundary: ScanType;
+  category: ThreatCategory;
+  description: string;
+  severity: Severity;
+  pattern: string;
+  explanation: string;
+  status: RuleStatus;
+  created_at: string;
+  updated_at: string;
+  source_mutation_id?: string | null;
+  target_sample_text?: string | null;
+  validation_report?: RuleValidationReport | null;
+  approved_by?: string | null;
 }

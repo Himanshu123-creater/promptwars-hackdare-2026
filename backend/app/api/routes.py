@@ -14,6 +14,13 @@ from app.schemas.mutation_lab import (
     ExperimentSummary,
     MutationLabMetadata,
 )
+from app.schemas.rule_validation import (
+    ActivateRuleRequest,
+    ActiveRuleInfo,
+    ApproveRuleRequest,
+    RuleProposal,
+    RuleProposalCreate,
+)
 from app.schemas.security import (
     Decision,
     HealthResponse,
@@ -26,6 +33,7 @@ from app.schemas.security import (
     StatsResponse,
 )
 from app.services.firewall import firewall_service
+from app.services.rule_lifecycle import rule_lifecycle_service
 from benchmark.runner import BenchmarkResult, benchmark_service
 
 router = APIRouter(prefix="/api", tags=["PromptShield"])
@@ -174,3 +182,55 @@ def export_mutation_experiment(
             "Content-Disposition": f'attachment; filename="promptshield-{experiment_id}.{ext}"'
         },
     )
+
+
+@router.get("/rules/active", response_model=list[ActiveRuleInfo])
+def list_active_rules() -> list[ActiveRuleInfo]:
+    return rule_lifecycle_service.list_active_rules(firewall_service)
+
+
+@router.get("/rules/proposals", response_model=list[RuleProposal])
+def list_rule_proposals() -> list[RuleProposal]:
+    return rule_lifecycle_service.list_proposals()
+
+
+@router.post("/rules/proposals", response_model=RuleProposal)
+def create_rule_proposal(payload: RuleProposalCreate) -> RuleProposal:
+    try:
+        return rule_lifecycle_service.create_proposal(payload, firewall_service)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post("/rules/proposals/{proposal_id}/validate", response_model=RuleProposal)
+def validate_rule_proposal(proposal_id: str) -> RuleProposal:
+    try:
+        return rule_lifecycle_service.validate_proposal(proposal_id, firewall_service)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post("/rules/proposals/{proposal_id}/approve", response_model=RuleProposal)
+def approve_rule_proposal(proposal_id: str, body: ApproveRuleRequest) -> RuleProposal:
+    try:
+        return rule_lifecycle_service.approve_proposal(
+            proposal_id, body.approved_by, body.confirm_approval
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post("/rules/proposals/{proposal_id}/activate", response_model=RuleProposal)
+def activate_rule_proposal(proposal_id: str, body: ActivateRuleRequest) -> RuleProposal:
+    try:
+        return rule_lifecycle_service.activate_proposal(
+            proposal_id, body.confirm_activation, firewall_service
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc

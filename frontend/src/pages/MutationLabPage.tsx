@@ -22,6 +22,7 @@ import {
   YAxis,
 } from "recharts";
 import { DecisionBadge } from "../components/DecisionBadge";
+import { RuleValidationPanel } from "../components/RuleValidationPanel";
 import { api } from "../services/api";
 import type {
   AttackCategory,
@@ -60,6 +61,12 @@ export function MutationLabPage() {
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [rulePrefill, setRulePrefill] = useState<{
+    source_mutation_id: string;
+    boundary: ScanType;
+    target_sample_text: string;
+    description: string;
+  } | null>(null);
 
   useEffect(() => {
     async function init() {
@@ -390,14 +397,27 @@ export function MutationLabPage() {
           </div>
         </div>
 
-        <label className="row" style={{ fontSize: 12.5, color: "var(--text-secondary)", cursor: "pointer" }}>
-          <input
-            type="checkbox"
-            checked={config.reproducible}
-            onChange={(e) => setConfig({ ...config, reproducible: e.target.checked })}
-          />
-          Deterministic reproducible mode (fixes random seed for exact experiment replay)
-        </label>
+        <div className="row" style={{ gap: 20 }}>
+          <label className="row" style={{ fontSize: 12.5, color: "var(--text-secondary)", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={config.reproducible}
+              onChange={(e) => setConfig({ ...config, reproducible: e.target.checked })}
+            />
+            Deterministic reproducible mode (fixes random seed for exact experiment replay)
+          </label>
+
+          <label className="row" style={{ fontSize: 12.5, color: "var(--text-secondary)", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={config.test_against_active_rules}
+              onChange={(e) =>
+                setConfig({ ...config, test_against_active_rules: e.target.checked })
+              }
+            />
+            Test Against Active Rules (read-only snapshot of production rules)
+          </label>
+        </div>
       </section>
 
       {!report ? (
@@ -459,7 +479,9 @@ export function MutationLabPage() {
                 Documented Metric Formulas
               </h2>
               <span className="mono" style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                {report.experiment_id} · {new Date(report.timestamp).toLocaleString()}
+                {report.experiment_id} · Active Rule Snapshot:{" "}
+                {report.active_rule_snapshot_ids.length} rules ·{" "}
+                {new Date(report.timestamp).toLocaleString()}
               </span>
             </div>
             <div className="grid-2" style={{ gap: 8 }}>
@@ -715,14 +737,37 @@ export function MutationLabPage() {
                       <span>Risk Score: {m.risk_score}/100</span>
                     </div>
                     <div style={{ fontSize: 12.5, marginBottom: 4 }}>
+                      <strong>Matched Rules:</strong>{" "}
+                      <span className="mono">
+                        {m.matched_rules.length > 0 ? m.matched_rules.join(", ") : "None (0 rules matched)"}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 12.5, marginBottom: 4 }}>
                       <strong>Missing Detection:</strong> {m.missing_detection_behavior}
                     </div>
-                    <div style={{ fontSize: 12.5, color: "var(--accent)", marginBottom: 4 }}>
+                    <div style={{ fontSize: 12.5, color: "var(--accent)", marginBottom: 6 }}>
                       <strong>Recommended Rule Improvement (Developer Review):</strong>{" "}
                       {m.recommended_rule_improvement}
                     </div>
-                    <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                      Mutated Preview: {m.mutated_preview}
+                    <div className="row" style={{ justifyContent: "space-between" }}>
+                      <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                        Mutated Preview: {m.mutated_preview}
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        style={{ padding: "4px 10px", fontSize: 12 }}
+                        onClick={() =>
+                          setRulePrefill({
+                            source_mutation_id: m.mutation_id,
+                            boundary: report.config.boundary,
+                            target_sample_text: m.mutated_preview,
+                            description: `Address ${m.attack_category} bypass via ${m.mutation_strategy}`,
+                          })
+                        }
+                      >
+                        Propose Rule Fix
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -946,6 +991,8 @@ export function MutationLabPage() {
           </section>
         </>
       )}
+
+      <RuleValidationPanel prefill={rulePrefill} />
     </div>
   );
 }

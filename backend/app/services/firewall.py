@@ -6,7 +6,11 @@ from datetime import datetime, timezone
 from threading import Lock
 from typing import Optional
 
-from app.core.detection import INPUT_DETECTION_RULES, OUTPUT_DETECTION_RULES
+from app.core.detection import (
+    DetectionRule,
+    INPUT_DETECTION_RULES,
+    OUTPUT_DETECTION_RULES,
+)
 from app.core.policy import evaluate_policy
 from app.core.sanitization import sanitize_text
 from app.core.scoring import score_text
@@ -57,6 +61,33 @@ class FirewallService:
         self._lock = Lock()
         self._settings = SecuritySettings()
         self._logs: list[LogEntry] = []
+        self._custom_input_rules: list[DetectionRule] = []
+        self._custom_output_rules: list[DetectionRule] = []
+
+    def get_active_rules(self, scan_type: ScanType) -> list[DetectionRule]:
+        """Return a read-only snapshot list of active rules for the given boundary."""
+        with self._lock:
+            if scan_type == ScanType.INPUT:
+                return [*INPUT_DETECTION_RULES, *self._custom_input_rules]
+            return [*OUTPUT_DETECTION_RULES, *self._custom_output_rules]
+
+    def register_approved_rule(self, scan_type: ScanType, rule: DetectionRule) -> None:
+        """Activate an explicitly approved rule for the specified boundary."""
+        with self._lock:
+            existing_ids = {
+                r.rule_id
+                for r in (
+                    [*INPUT_DETECTION_RULES, *self._custom_input_rules]
+                    if scan_type == ScanType.INPUT
+                    else [*OUTPUT_DETECTION_RULES, *self._custom_output_rules]
+                )
+            }
+            if rule.rule_id in existing_ids:
+                raise ValueError(f"Rule ID '{rule.rule_id}' is already active on {scan_type.value}.")
+            if scan_type == ScanType.INPUT:
+                self._custom_input_rules.append(rule)
+            else:
+                self._custom_output_rules.append(rule)
 
     def get_settings(self) -> SecuritySettings:
         with self._lock:
@@ -116,7 +147,9 @@ class FirewallService:
                 f"Input length ({len(text)}) exceeds configured limit ({settings.max_input_chars} characters)."
             )
 
-        risk_score, matched_rules, categories = score_text(text, INPUT_DETECTION_RULES)
+        risk_score, matched_rules, categories = score_text(
+            text, self.get_active_rules(ScanType.INPUT)
+        )
         sanitized_text, redactions = sanitize_text(text)
         decision, explanation, recommended_action = evaluate_policy(
             scan_type=ScanType.INPUT,
@@ -163,7 +196,9 @@ class FirewallService:
                 f"Output length ({len(text)}) exceeds configured limit ({settings.max_input_chars} characters)."
             )
 
-        risk_score, matched_rules, categories = score_text(text, OUTPUT_DETECTION_RULES)
+        risk_score, matched_rules, categories = score_text(
+            text, self.get_active_rules(ScanType.OUTPUT)
+        )
         sanitized_text, redactions = sanitize_text(text)
         decision, explanation, recommended_action = evaluate_policy(
             scan_type=ScanType.OUTPUT,

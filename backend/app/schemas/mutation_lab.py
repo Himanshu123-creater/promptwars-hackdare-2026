@@ -64,6 +64,7 @@ class ExperimentConfig(BaseModel):
     reproducible: bool = True
     boundary: ScanType = ScanType.INPUT
     max_test_cases: int = Field(default=16, ge=1, le=40)
+    test_against_active_rules: bool = True
 
 
 class BaseAttackCase(BaseModel):
@@ -105,6 +106,7 @@ class MissedAttackAnalysis(BaseModel):
     mutation_depth: int
     risk_score: int
     actual_decision: Decision
+    matched_rules: list[str]
     mutated_preview: str
     missing_detection_behavior: str
     recommended_rule_improvement: str
@@ -165,6 +167,7 @@ class ExperimentReport(BaseModel):
     experiment_id: str
     timestamp: datetime
     config: ExperimentConfig
+    active_rule_snapshot_ids: list[str]
     metrics: ExperimentMetrics
     intelligence: MutationIntelligence
     category_breakdown: list[BreakdownMetric]
