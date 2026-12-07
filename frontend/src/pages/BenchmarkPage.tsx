@@ -181,8 +181,8 @@ export function BenchmarkPage({
                 <ResponsiveContainer>
                   <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#182338" />
-                    <XAxis dataKey="category" stroke="#9aa8be" fontSize={10} />
-                    <YAxis domain={[0, 100]} stroke="#9aa8be" fontSize={11} />
+                    <XAxis dataKey="category" stroke="#C4B8C0" fontSize={12} />
+                    <YAxis domain={[0, 100]} stroke="#C4B8C0" fontSize={12} />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: "#080e19",
@@ -191,7 +191,7 @@ export function BenchmarkPage({
                         color: "#eef2f7",
                       }}
                     />
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Legend wrapperStyle={{ fontSize: 12, color: "#F5F0F2" }} />
                     <Bar dataKey="rate" name="Detection Rate (%)" fill="#34d399" radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>

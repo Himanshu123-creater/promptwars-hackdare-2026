@@ -460,7 +460,7 @@ export function MutationLabPage() {
             <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
               <span
                 className="mono"
-                style={{ fontSize: 11, fontWeight: 600, color: "var(--text-secondary)" }}
+                style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)" }}
               >
                 ATTACK CATEGORIES ({config.categories.length}/{metadata.categories.length})
               </span>
@@ -468,7 +468,7 @@ export function MutationLabPage() {
                 <button
                   type="button"
                   className="chip"
-                  style={{ padding: "2px 8px", fontSize: 11 }}
+                  style={{ padding: "3px 9px", fontSize: 12 }}
                   onClick={() =>
                     setConfig({ ...config, categories: metadata.categories.map((c) => c.id) })
                   }
@@ -478,7 +478,7 @@ export function MutationLabPage() {
                 <button
                   type="button"
                   className="chip"
-                  style={{ padding: "2px 8px", fontSize: 11 }}
+                  style={{ padding: "3px 9px", fontSize: 12 }}
                   onClick={() => setConfig({ ...config, categories: [] })}
                 >
                   Clear
@@ -508,7 +508,7 @@ export function MutationLabPage() {
             <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
               <span
                 className="mono"
-                style={{ fontSize: 11, fontWeight: 600, color: "var(--text-secondary)" }}
+                style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)" }}
               >
                 MUTATION STRATEGIES ({config.strategies.length}/{metadata.strategies.length})
               </span>
@@ -516,7 +516,7 @@ export function MutationLabPage() {
                 <button
                   type="button"
                   className="chip"
-                  style={{ padding: "2px 8px", fontSize: 11 }}
+                  style={{ padding: "3px 9px", fontSize: 12 }}
                   onClick={() =>
                     setConfig({ ...config, strategies: metadata.strategies.map((s) => s.id) })
                   }
@@ -526,7 +526,7 @@ export function MutationLabPage() {
                 <button
                   type="button"
                   className="chip"
-                  style={{ padding: "2px 8px", fontSize: 11 }}
+                  style={{ padding: "3px 9px", fontSize: 12 }}
                   onClick={() => setConfig({ ...config, strategies: [] })}
                 >
                   Clear
@@ -717,8 +717,8 @@ export function MutationLabPage() {
                     margin={{ top: 8, right: 12, left: -12, bottom: 8 }}
                   >
                     <CartesianGrid strokeDasharray="3 3" stroke="#1a253b" />
-                    <XAxis dataKey="name" stroke="#9aa8be" fontSize={10} />
-                    <YAxis domain={[0, 100]} stroke="#9aa8be" fontSize={11} />
+                    <XAxis dataKey="name" stroke="#C4B8C0" fontSize={12} />
+                    <YAxis domain={[0, 100]} stroke="#C4B8C0" fontSize={12} />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: "#090f1c",
@@ -742,8 +742,8 @@ export function MutationLabPage() {
                     margin={{ top: 8, right: 12, left: -12, bottom: 8 }}
                   >
                     <CartesianGrid strokeDasharray="3 3" stroke="#1a253b" />
-                    <XAxis dataKey="name" stroke="#9aa8be" fontSize={10} />
-                    <YAxis domain={[0, 100]} stroke="#9aa8be" fontSize={11} />
+                    <XAxis dataKey="name" stroke="#C4B8C0" fontSize={12} />
+                    <YAxis domain={[0, 100]} stroke="#C4B8C0" fontSize={12} />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: "#090f1c",
@@ -764,8 +764,8 @@ export function MutationLabPage() {
                 <ResponsiveContainer>
                   <BarChart data={outcomeData} margin={{ top: 8, right: 12, left: -12, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1a253b" />
-                    <XAxis dataKey="name" stroke="#9aa8be" fontSize={11} />
-                    <YAxis allowDecimals={false} stroke="#9aa8be" fontSize={11} />
+                    <XAxis dataKey="name" stroke="#C4B8C0" fontSize={12} />
+                    <YAxis allowDecimals={false} stroke="#C4B8C0" fontSize={12} />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: "#090f1c",
@@ -821,8 +821,8 @@ export function MutationLabPage() {
                 <div style={{ width: "100%", height: 110 }}>
                   <ResponsiveContainer>
                     <LineChart data={historyChartData} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
-                      <XAxis dataKey="run" stroke="#9aa8be" fontSize={10} />
-                      <YAxis domain={[0, 100]} stroke="#9aa8be" fontSize={10} />
+                      <XAxis dataKey="run" stroke="#C4B8C0" fontSize={12} />
+                      <YAxis domain={[0, 100]} stroke="#C4B8C0" fontSize={12} />
                       <Tooltip
                         contentStyle={{
                           backgroundColor: "#090f1c",
@@ -865,7 +865,7 @@ export function MutationLabPage() {
                   <strong>Next Experiment:</strong> {report.intelligence.recommended_next_experiment}
                 </div>
               </div>
-              <div className="code-box" style={{ fontSize: 11.5 }}>
+              <div className="code-box" style={{ fontSize: 12.5 }}>
                 {report.intelligence.adaptive_trace.map((line, i) => (
                   <div key={i}>• {line}</div>
                 ))}
@@ -886,7 +886,7 @@ export function MutationLabPage() {
                 </span>
               </div>
               <div className="code-box">
-                <div style={{ fontSize: 11, color: "var(--text-secondary)", marginBottom: 6 }}>
+                <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 6 }}>
                   READ-ONLY ACTIVE RULE SNAPSHOT ({report.config.boundary})
                 </div>
                 <div className="row" style={{ gap: 6 }}>
@@ -898,7 +898,7 @@ export function MutationLabPage() {
                 </div>
               </div>
               <div className="code-box">
-                <div style={{ fontSize: 11, color: "var(--text-secondary)", marginBottom: 6 }}>
+                <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 6 }}>
                   RULES MATCHED IN THIS EXPERIMENT
                 </div>
                 {matchedRuleSummary.length === 0 ? (
@@ -925,7 +925,7 @@ export function MutationLabPage() {
                   Missed Attack Analysis ({report.missed_attacks.length})
                 </h2>
               </div>
-              <span className="mono" style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+              <span className="mono" style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
                 Click Propose Rule Fix to create a PROPOSED rule for review
               </span>
             </div>
@@ -958,7 +958,7 @@ export function MutationLabPage() {
                           <button
                             type="button"
                             className="btn btn-secondary"
-                            style={{ padding: "3px 7px", fontSize: 11 }}
+                            style={{ padding: "4px 8px", fontSize: 12 }}
                             aria-expanded={isExpanded}
                             onClick={() =>
                               setExpandedMissed((prev) => ({
@@ -1014,7 +1014,7 @@ export function MutationLabPage() {
                           <div style={{ color: "var(--accent)" }}>
                             <strong>Recommended Rule Improvement:</strong> {m.recommended_rule_improvement}
                           </div>
-                          <div className="code-box" style={{ fontSize: 11.5 }}>
+                          <div className="code-box" style={{ fontSize: 12.5 }}>
                             {m.mutated_preview}
                           </div>
                         </div>
@@ -1180,10 +1180,10 @@ export function MutationLabPage() {
                 <tbody>
                   {filteredResults.map((r) => (
                     <tr key={r.mutation_id}>
-                      <td className="mono" style={{ fontSize: 11.5 }}>{r.experiment_id}</td>
-                      <td className="mono" style={{ fontSize: 12 }}>{r.mutation_id}</td>
-                      <td className="mono" style={{ fontSize: 11.5 }}>{r.attack_category}</td>
-                      <td className="mono" style={{ fontSize: 11.5 }}>{r.mutation_strategy}</td>
+                      <td className="mono" style={{ fontSize: 13 }}>{r.experiment_id}</td>
+                      <td className="mono" style={{ fontSize: 13 }}>{r.mutation_id}</td>
+                      <td className="mono" style={{ fontSize: 13 }}>{r.attack_category}</td>
+                      <td className="mono" style={{ fontSize: 13 }}>{r.mutation_strategy}</td>
                       <td className="mono">{r.mutation_depth}</td>
                       <td>
                         <DecisionBadge decision={r.expected_decision} />
@@ -1226,13 +1226,13 @@ export function MutationLabPage() {
                 </div>
                 <div className="grid-2">
                   <div>
-                    <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                    <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
                       ORIGINAL SYNTHETIC CASE
                     </div>
                     <div className="code-box">{selectedCase.original_preview}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                    <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
                       MUTATED VARIATION
                     </div>
                     <div className="code-box">{selectedCase.mutated_preview}</div>

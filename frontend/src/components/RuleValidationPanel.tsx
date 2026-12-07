@@ -275,7 +275,7 @@ export function RuleValidationPanel({ prefill, refreshTrigger = 0 }: RuleValidat
         <div style={{ fontWeight: 600 }}>Propose New Detection Rule</div>
         <div className="grid-4">
           <div>
-            <label htmlFor="prop-rule-id" style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+            <label htmlFor="prop-rule-id" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
               Rule ID
             </label>
             <input
@@ -287,7 +287,7 @@ export function RuleValidationPanel({ prefill, refreshTrigger = 0 }: RuleValidat
             />
           </div>
           <div>
-            <label htmlFor="prop-boundary" style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+            <label htmlFor="prop-boundary" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
               Boundary
             </label>
             <select
@@ -301,7 +301,7 @@ export function RuleValidationPanel({ prefill, refreshTrigger = 0 }: RuleValidat
             </select>
           </div>
           <div>
-            <label htmlFor="prop-category" style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+            <label htmlFor="prop-category" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
               Category
             </label>
             <select
@@ -318,7 +318,7 @@ export function RuleValidationPanel({ prefill, refreshTrigger = 0 }: RuleValidat
             </select>
           </div>
           <div>
-            <label htmlFor="prop-severity" style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+            <label htmlFor="prop-severity" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
               Severity
             </label>
             <select
@@ -337,7 +337,7 @@ export function RuleValidationPanel({ prefill, refreshTrigger = 0 }: RuleValidat
 
         <div className="grid-2">
           <div>
-            <label htmlFor="prop-pattern" style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+            <label htmlFor="prop-pattern" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
               Regex Pattern
             </label>
             <input
@@ -350,7 +350,7 @@ export function RuleValidationPanel({ prefill, refreshTrigger = 0 }: RuleValidat
             />
           </div>
           <div>
-            <label htmlFor="prop-desc" style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+            <label htmlFor="prop-desc" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
               Description
             </label>
             <input
@@ -366,7 +366,7 @@ export function RuleValidationPanel({ prefill, refreshTrigger = 0 }: RuleValidat
 
         <div className="grid-2">
           <div>
-            <label htmlFor="prop-expl" style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+            <label htmlFor="prop-expl" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
               Human-Readable Explanation
             </label>
             <input
@@ -379,7 +379,7 @@ export function RuleValidationPanel({ prefill, refreshTrigger = 0 }: RuleValidat
             />
           </div>
           <div>
-            <label htmlFor="prop-target" style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+            <label htmlFor="prop-target" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
               Target Sample Text (optional, for validation check)
             </label>
             <input

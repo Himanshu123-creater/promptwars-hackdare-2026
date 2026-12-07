@@ -169,7 +169,7 @@ export function ScannerPage({ onScanCompleted }: ScannerPageProps) {
             )}
           </div>
           <div className="row">
-            <span className="mono" style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+            <span className="mono" style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
               {text.length} / 8000 chars
             </span>
             <button type="submit" className="btn btn-primary" disabled={loading}>
@@ -227,13 +227,13 @@ export function ScannerPage({ onScanCompleted }: ScannerPageProps) {
 
           <div className="grid-2">
             <div>
-              <div className="mono" style={{ fontSize: 11, color: "var(--text-secondary)", marginBottom: 4 }}>
+              <div className="mono" style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 4 }}>
                 RECOMMENDED_ACTION
               </div>
               <div className="alert">{result.recommended_action}</div>
             </div>
             <div>
-              <div className="mono" style={{ fontSize: 11, color: "var(--text-secondary)", marginBottom: 4 }}>
+              <div className="mono" style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 4 }}>
                 DETECTED_CATEGORIES
               </div>
               <div className="row">
@@ -252,13 +252,13 @@ export function ScannerPage({ onScanCompleted }: ScannerPageProps) {
 
           <div className="grid-2">
             <div>
-              <div className="mono" style={{ fontSize: 11, color: "var(--text-secondary)", marginBottom: 4 }}>
+              <div className="mono" style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 4 }}>
                 ORIGINAL_TEXT
               </div>
               <div className="code-box">{result.original_text}</div>
             </div>
             <div>
-              <div className="mono" style={{ fontSize: 11, color: "var(--text-secondary)", marginBottom: 4 }}>
+              <div className="mono" style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 4 }}>
                 SANITIZED_OUTPUT_PREVIEW
               </div>
               <div className="code-box">{result.sanitized_text}</div>
@@ -284,14 +284,14 @@ export function ScannerPage({ onScanCompleted }: ScannerPageProps) {
                     {result.matched_rules.map((rule) => (
                       <tr key={rule.rule_id}>
                         <td className="mono">{rule.rule_id}</td>
-                        <td className="mono" style={{ fontSize: 11.5 }}>
+                        <td className="mono" style={{ fontSize: 13 }}>
                           {rule.category}
                         </td>
                         <td>
                           <span className="badge badge-neutral">{rule.severity}</span>
                         </td>
                         <td className="mono">+{rule.weight}</td>
-                        <td className="mono" style={{ fontSize: 11.5 }}>
+                        <td className="mono" style={{ fontSize: 13 }}>
                           {rule.matched_excerpt || "—"}
                         </td>
                         <td>{rule.explanation}</td>
@@ -315,20 +315,20 @@ export function ScannerPage({ onScanCompleted }: ScannerPageProps) {
                   </span>
                 </div>
                 <div className="row">
-                  <span style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+                  <span style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
                     Output Scan:
                   </span>
                   <DecisionBadge decision={result.demo_llm_response.output_scan_decision} />
                 </div>
               </div>
-              <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+              <div style={{ fontSize: 13, color: "var(--text-muted)" }}>
                 {result.demo_llm_response.notice}
               </div>
               <div style={{ color: "var(--text-primary)" }}>{result.demo_llm_response.response_text}</div>
             </div>
           )}
 
-          <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+          <div style={{ fontSize: 13, color: "var(--text-muted)" }}>
             Note: {result.limitation_notice}
           </div>
         </div>

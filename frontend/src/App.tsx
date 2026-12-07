@@ -146,7 +146,7 @@ export function App() {
             <span className={`status-dot ${health ? "online" : "offline"}`} />
             <strong>{health ? "Gateway Online" : "Gateway Offline"}</strong>
           </div>
-          <div style={{ marginTop: 4, color: "var(--text-muted)", fontSize: 11.5 }}>
+          <div style={{ marginTop: 4, color: "var(--text-muted)", fontSize: 12.5 }}>
             {health ? `Mode: ${health.llm_mode}` : "Start FastAPI backend on :8000"}
           </div>
         </div>

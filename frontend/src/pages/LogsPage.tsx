@@ -141,7 +141,7 @@ export function LogsPage() {
               <tbody>
                 {logs.map((entry) => (
                   <tr key={entry.scan_id}>
-                    <td className="mono" style={{ whiteSpace: "nowrap", fontSize: 11.5 }}>
+                    <td className="mono" style={{ whiteSpace: "nowrap", fontSize: 13 }}>
                       {new Date(entry.timestamp).toLocaleString()}
                     </td>
                     <td className="mono" style={{ fontSize: 12 }}>
@@ -157,14 +157,14 @@ export function LogsPage() {
                       ) : (
                         <div className="row" style={{ gap: 4 }}>
                           {entry.detected_categories.map((cat) => (
-                            <span key={cat} className="badge badge-neutral mono" style={{ fontSize: 11 }}>
+                            <span key={cat} className="badge badge-neutral mono" style={{ fontSize: 12 }}>
                               {cat}
                             </span>
                           ))}
                         </div>
                       )}
                     </td>
-                    <td className="mono" style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+                    <td className="mono" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
                       {entry.preview}
                     </td>
                   </tr>

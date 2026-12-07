@@ -244,7 +244,7 @@ export function OverviewPage({
                             color: "#eef2f7",
                           }}
                         />
-                        <Legend wrapperStyle={{ fontSize: 11 }} />
+                        <Legend wrapperStyle={{ fontSize: 12, color: "#F5F0F2" }} />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
@@ -293,8 +293,8 @@ export function OverviewPage({
                       margin={{ top: 8, right: 12, left: -12, bottom: 8 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="#182338" />
-                      <XAxis dataKey="category" stroke="#9aa8be" fontSize={10.5} />
-                      <YAxis allowDecimals={false} stroke="#9aa8be" fontSize={11} />
+                      <XAxis dataKey="category" stroke="#C4B8C0" fontSize={12} />
+                      <YAxis allowDecimals={false} stroke="#C4B8C0" fontSize={12} />
                       <Tooltip
                         contentStyle={{
                           backgroundColor: "#080e19",
@@ -350,10 +350,10 @@ export function OverviewPage({
                             <DecisionBadge decision={log.decision} />
                           </td>
                           <td className="mono">{log.risk_score}</td>
-                          <td className="mono" style={{ fontSize: 11.5 }}>
+                          <td className="mono" style={{ fontSize: 13 }}>
                             {log.matched_rule_ids.join(", ") || "—"}
                           </td>
-                          <td style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+                          <td style={{ fontSize: 13, color: "var(--text-secondary)" }}>
                             {new Date(log.timestamp).toLocaleTimeString()}
                           </td>
                         </tr>
@@ -389,19 +389,19 @@ export function OverviewPage({
               ) : (
                 <div className="grid-2" style={{ gap: 10 }}>
                   <div className="code-box">
-                    <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>ACCURACY</div>
+                    <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>ACCURACY</div>
                     <div style={{ fontSize: 20, fontWeight: 700, color: "var(--allow-fg)" }}>
                       {(benchmark.accuracy * 100).toFixed(1)}%
                     </div>
                   </div>
                   <div className="code-box">
-                    <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>F1 SCORE</div>
+                    <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>F1 SCORE</div>
                     <div style={{ fontSize: 20, fontWeight: 700 }}>
                       {(benchmark.f1_score * 100).toFixed(1)}%
                     </div>
                   </div>
                   <div className="code-box">
-                    <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>
+                    <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>
                       PRECISION / RECALL
                     </div>
                     <div style={{ fontSize: 16, fontWeight: 600 }}>
@@ -409,7 +409,7 @@ export function OverviewPage({
                     </div>
                   </div>
                   <div className="code-box">
-                    <div style={{ color: "var(--text-secondary)", fontSize: 11 }}>
+                    <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>
                       FALSE POSITIVE RATE
                     </div>
                     <div style={{ fontSize: 16, fontWeight: 600 }}>
