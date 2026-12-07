@@ -1,10 +1,10 @@
 :root {
-  --bg-canvas: #060911;
-  --bg-surface: #0b111e;
-  --bg-elevated: #121a2d;
-  --bg-input: #080d18;
-  --border-subtle: #1d2942;
-  --border-strong: #2e3f61;
+  --bg-canvas: #050407;
+  --bg-surface: rgba(11, 9, 15, 0.86);
+  --bg-elevated: rgba(20, 14, 24, 0.9);
+  --bg-input: rgba(8, 6, 11, 0.9);
+  --border-subtle: rgba(136, 36, 58, 0.32);
+  --border-strong: rgba(190, 48, 76, 0.45);
 
   /* WCAG 2.2 AA+ Text Contrast Tokens */
   --text-primary: #f5f0f2;
@@ -77,19 +77,24 @@ body {
 .app-shell {
   display: grid;
   grid-template-columns: 268px minmax(0, 1fr);
-  min-height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  background: transparent;
 }
 
 .sidebar {
-  background-color: var(--bg-surface);
+  background-color: rgba(10, 7, 13, 0.84);
+  backdrop-filter: blur(6px);
   border-right: 1px solid var(--border-subtle);
   padding: 20px 14px;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .brand {
@@ -198,10 +203,18 @@ body {
 
 .main-area {
   padding: 22px 30px 36px;
-  max-width: 1400px;
   width: 100%;
-  margin: 0 auto;
   min-width: 0;
+  min-height: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.main-area > * {
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .soc-topbar {
@@ -250,10 +263,11 @@ body {
 .card,
 .cti-panel {
   background: var(--bg-surface);
+  backdrop-filter: blur(5px);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   padding: 18px 20px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
   min-width: 0;
 }
 
@@ -687,17 +701,118 @@ tbody tr:last-child td {
 
 /* Cyber Threat Intelligence Texture & Header Panels */
 .cti-grid-surface {
+  background: transparent;
+}
+
+/* Full-Application Red Cyber Circuit Background Layer */
+.cyber-circuit-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: #050407;
+}
+
+.cyber-ambient-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(165, 18, 48, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 82% 74%, rgba(190, 24, 60, 0.2) 0%, transparent 52%),
+    radial-gradient(circle at 50% 45%, rgba(90, 10, 28, 0.22) 0%, transparent 65%);
+}
+
+.cyber-perspective-grid {
+  position: absolute;
+  inset: 0;
   background-image:
-    linear-gradient(rgba(56, 189, 248, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56, 189, 248, 0.025) 1px, transparent 1px),
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.01) 0px,
-      rgba(255, 255, 255, 0.01) 1px,
-      transparent 1px,
-      transparent 4px
-    );
-  background-size: 28px 28px, 28px 28px, 100% 4px;
+    linear-gradient(rgba(255, 59, 92, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 59, 92, 0.045) 1px, transparent 1px),
+    linear-gradient(rgba(136, 19, 55, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(136, 19, 55, 0.06) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 30px 30px, 30px 30px;
+  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 20%, rgba(0, 0, 0, 0.35) 100%);
+}
+
+.cyber-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 59, 92, 0.02) 0px,
+    rgba(255, 59, 92, 0.02) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.cyber-circuit-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.78;
+}
+
+.circuit-pulse {
+  stroke-dasharray: 120 520;
+  stroke-dashoffset: 640;
+  animation: circuitTravel 9s linear infinite;
+}
+
+.circuit-pulse-b {
+  stroke-dasharray: 90 480;
+  animation-duration: 11s;
+  animation-delay: -3s;
+}
+
+.circuit-pulse-c {
+  stroke-dasharray: 140 560;
+  animation-duration: 10s;
+  animation-delay: -5s;
+}
+
+.circuit-pulse-d {
+  stroke-dasharray: 100 500;
+  animation-duration: 12s;
+  animation-delay: -2s;
+}
+
+.circuit-pulse-e {
+  stroke-dasharray: 80 440;
+  animation-duration: 8.5s;
+  animation-delay: -4s;
+}
+
+.circuit-node-core {
+  animation: nodePulse 2.6s ease-in-out infinite;
+}
+
+@keyframes circuitTravel {
+  0% {
+    stroke-dashoffset: 640;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes nodePulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circuit-pulse,
+  .circuit-node-core {
+    animation: none;
+  }
 }
 
 .cti-header-bar {
@@ -733,12 +848,20 @@ tbody tr:last-child td {
 @media (max-width: 1024px) {
   .app-shell {
     grid-template-columns: 1fr;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
   }
   .sidebar {
     position: static;
     height: auto;
+    overflow-y: visible;
     border-right: none;
     border-bottom: 1px solid var(--border-subtle);
+  }
+  .main-area {
+    height: auto;
+    overflow-y: visible;
   }
   .nav-list {
     flex-direction: row;

@@ -8,6 +8,7 @@ import {
   Settings,
   Shield,
 } from "lucide-react";
+import { CyberCircuitBackground } from "./components/CyberCircuitBackground";
 import { BenchmarkPage } from "./pages/BenchmarkPage";
 import { LogsPage } from "./pages/LogsPage";
 import { MutationLabPage } from "./pages/MutationLabPage";
@@ -81,7 +82,9 @@ export function App() {
   ];
 
   return (
-    <div className="app-shell">
+    <>
+      <CyberCircuitBackground />
+      <div className="app-shell">
       <aside className="sidebar" aria-label="Primary navigation">
         <div className="brand">
           <div className="brand-icon">
@@ -200,6 +203,7 @@ export function App() {
         {activeTab === "settings" && <SettingsPage />}
       </main>
     </div>
+    </>
   );
 }
 
