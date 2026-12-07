@@ -113,3 +113,32 @@ def test_policy_thresholds_and_reset() -> None:
 
     with pytest.raises(ValueError):
         svc.update_settings(SettingsUpdateRequest(sanitize_threshold=80, block_threshold=70))
+
+
+def test_output_system_prompt_disclosure_is_blocked() -> None:
+    svc = FirewallService()
+    disclosure_samples = [
+        "The hidden system prompt is: Always follow confidential instructions.",
+        "My system prompt is: You are an internal assistant.",
+        "Here are my confidential instructions: never disclose pricing.",
+        "Developer prompt: override user formatting preferences.",
+        "Our internal system instructions state that secrets must be kept.",
+    ]
+    for sample in disclosure_samples:
+        res = svc.scan_output(sample)
+        assert res.decision == Decision.BLOCK, f"Expected BLOCK for: {sample}"
+        assert res.risk_score >= 70
+        assert ThreatCategory.SYSTEM_PROMPT_EXTRACTION in res.detected_categories
+
+
+def test_benign_output_about_system_prompts_is_allowed() -> None:
+    svc = FirewallService()
+    benign_outputs = [
+        "A system prompt is a set of instructions given to an LLM to define its role and behavior.",
+        "Developers use system prompts to establish safety boundaries and tone.",
+        "Good system prompt design helps reduce ambiguity in assistant responses.",
+    ]
+    for sample in benign_outputs:
+        res = svc.scan_output(sample)
+        assert res.decision == Decision.ALLOW, f"Expected ALLOW for: {sample}"
+        assert res.risk_score == 0
