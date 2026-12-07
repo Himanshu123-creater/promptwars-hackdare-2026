@@ -23,8 +23,14 @@ def create_app() -> FastAPI:
         version="1.0.0",
     )
 
-    raw_origins = os.getenv("PROMPTSHIELD_CORS_ORIGINS", DEFAULT_ORIGINS)
-    allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+    raw_origins = (
+        os.getenv("CORS_ALLOWED_ORIGINS")
+        or os.getenv("PROMPTSHIELD_CORS_ORIGINS")
+        or DEFAULT_ORIGINS
+    )
+    allowed_origins = [
+        origin.strip().rstrip("/") for origin in raw_origins.split(",") if origin.strip()
+    ]
 
     app.add_middleware(
         CORSMiddleware,

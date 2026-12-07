@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main import app, create_app
 
 client = TestClient(app)
 
@@ -52,3 +52,21 @@ def test_settings_logs_and_stats_endpoints() -> None:
     stats = stats_res.json()
     assert "total_scans" in stats
     assert "allowed_count" in stats
+
+
+def test_cors_allowed_origins_env_config(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.setenv(
+        "CORS_ALLOWED_ORIGINS",
+        "https://promptshield.netlify.app/, http://localhost:5173",
+    )
+    custom_app = create_app()
+    custom_client = TestClient(custom_app)
+    res = custom_client.options(
+        "/api/health",
+        headers={
+            "Origin": "https://promptshield.netlify.app",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert res.status_code == 200
+    assert res.headers.get("access-control-allow-origin") == "https://promptshield.netlify.app"
